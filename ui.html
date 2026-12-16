@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC mod匠 · Mod整合下载器</title>
+<style>
+:root{
+  --blue:#165DFF; --blue-bg:#E8F3FF; --bg:#F5F7FA; --card:#FFFFFF;
+  --text:#1D2129; --sub:#4E5969; --gray:#86909C; --border:#E6EBF0; --risk:#FFF5F5; --risk-t:#F53F3F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,"Microsoft YaHei UI",sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+aside{width:220px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0}
+.brand{padding:20px 16px 4px;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
+.brand .brandlogo{width:26px;height:26px;border-radius:8px;flex:none;display:block}
+.brand .sub{display:block;font-size:12px;font-weight:400;color:var(--gray);padding-top:2px}
+.support{margin:12px 16px 16px;padding:10px 12px;border-radius:10px;background:#fff7ed;color:#ea580c;font-size:13px;font-weight:600;text-align:center;text-decoration:none;display:block}
+.support:hover{background:#ffedd5}
+.navgroup{padding:8px 16px 4px;font-size:12px;color:var(--gray)}
+#nav{padding:0 10px;overflow-y:auto;flex:1}
+.navbtn{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:10px 12px;margin:2px 0;font-size:13.5px;color:var(--sub);cursor:pointer}
+.navbtn.active{background:var(--blue-bg);color:var(--blue);font-weight:600}
+main{margin-left:220px;flex:1;padding:20px;max-width:1280px}
+.searchcard{background:var(--card);border:1px solid #DCE9FF;border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.row:last-child{margin-bottom:0}
+input,select{height:38px;border:1px solid var(--border);border-radius:9px;padding:0 12px;font-size:13.5px;background:#fff;color:var(--text);font-family:inherit}
+input{flex:1;min-width:220px}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+select{min-width:150px}
+button{height:38px;padding:0 22px;border:1px solid var(--border);border-radius:9px;background:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--text)}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.primary:hover{opacity:.92}
+.count{margin-left:auto;color:var(--gray);font-size:13px}
+#list{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.mod{display:flex;gap:16px;align-items:center;cursor:pointer;transition:box-shadow .15s}
+.mod:hover{box-shadow:0 4px 16px rgba(22,93,255,.10)}
+.icon{width:48px;height:48px;border-radius:12px;background:#F2F3F5;color:#86909C;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none;position:relative;overflow:hidden}
+.icon img{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;object-fit:contain;padding:7px}
+.mod .body{flex:1;min-width:0}
+.mtitle{font-size:15px;font-weight:700;margin-bottom:6px}
+.mtitle .en{color:var(--gray);font-weight:400;font-size:13px;margin-left:8px}
+.meta{font-size:12.5px;color:var(--gray);margin-bottom:6px;line-height:1.6}
+.desc{font-size:13px;color:var(--sub);line-height:1.7}
+.chhead{display:flex;justify-content:flex-start;align-items:center;gap:12px;margin-bottom:8px}
+.chhead .chmain{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.chhead b{font-size:14.5px}
+.tags{font-size:12px;color:var(--gray)}
+.chicon{width:34px;height:34px;border-radius:9px;background:#F2F3F5;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#86909C;font-weight:700;position:relative}
+.chicon img{position:absolute;inset:0;width:100%;height:100%;border-radius:9px;object-fit:contain;padding:6px}
+.ch .note{font-size:12.5px;color:var(--gray);margin-top:8px;line-height:1.7}
+.chfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.risk{font-size:12px;color:var(--risk-t);background:var(--risk);border-radius:6px;padding:3px 10px}
+.chfoot a{font-size:13px;color:var(--blue);text-decoration:none}
+.empty{padding:40px;text-align:center;color:var(--gray)}
+.overlay{position:fixed;inset:0;background:rgba(29,33,41,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.overlay.hidden{display:none}
+.dialog{background:var(--bg);border-radius:16px;width:720px;max-width:92vw;max-height:84vh;overflow-y:auto;padding:22px 24px;position:relative}
+.dhead{display:flex;gap:16px;margin-bottom:12px}
+.dhead .icon{width:64px;height:64px;font-size:24px}
+.dhead .icon img{width:64px;height:64px}
+.mtitle{font-size:18px;font-weight:700;margin-top:6px}
+.mgray{font-size:13px;color:var(--gray);margin-top:4px}
+.x{position:absolute;top:16px;right:18px;border:0;background:transparent;font-size:22px;color:var(--gray);cursor:pointer;height:30px;padding:0 6px}
+.dialog .meta{margin:10px 0}
+.dialog .desc{margin-bottom:14px}
+.dialog .row{margin:14px 0}
+.vtitle{font-size:14px;font-weight:600;margin:16px 0 10px}
+.group{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.ghead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-weight:700;color:var(--blue)}
+.ghead .arrow{color:var(--gray)}
+.gbody.hidden{display:none}
+.vrow{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--border);align-items:center}
+.vrow .vbody{flex:1;min-width:0}
+.vnum{font-size:14px;font-weight:600}
+.vsub{font-size:12px;color:var(--gray);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow button{height:36px;padding:0 18px;flex:none}
+.mstatus{font-size:12.5px;color:var(--sub);margin-top:12px;line-height:1.7}
+.hidden{display:none}
+#boot{position:fixed;inset:0;z-index:999;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s}
+#boot.hide{opacity:0;pointer-events:none}
+.loadinggif{width:150px;height:auto;display:block}
+.loadtxt{font-size:15px;color:#555;font-weight:600;letter-spacing:1px}
+.loadtxt .dots{animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+</style>
+</head>
+<body>
+<div id="boot">
+  <img class="loadinggif" src="loading.gif" alt="加载动画">
+  <div class="loadtxt">正在加载中<span class="dots">…</span></div>
+</div>
+<aside>
+  <div class="brand"><img class="brandlogo" src="app.png" alt=""><div>MC mod匠<span class="sub">Mod整合下载器</span></div></div>
+  <div class="navgroup">导航</div>
+  <div id="nav"></div>  <a class="support" href="https://afdian.com/a/mcmodintegrate" target="_blank">❤ 支持开发者 · 爱发电</a>
+</aside>
+<main>
+  <section class="searchcard">
+    <div class="row">
+      <input id="q" placeholder="搜索 Mod 名称或简介…">
+      <select id="loader">
+        <option value="all">全部加载器</option>
+        <option value="Forge">Forge</option>
+        <option value="Fabric">Fabric</option>
+        <option value="NeoForge">NeoForge</option>
+        <option value="Quilt">Quilt</option>
+      </select>
+      <select id="source">
+        <option value="all">全部来源</option>
+        <option value="Modrinth">Modrinth</option>
+        <option value="CurseForge">CurseForge</option>
+        <option value="官方">官方</option>
+        <option value="GitHub">GitHub</option>
+      </select>
+    </div>
+    <div class="row">
+      <button id="btnSearch" class="primary">搜索</button>
+      <button id="btnReset">重置条件</button>
+      <span id="count" class="count"></span>
+    </div>
+  </section>
+  <section id="list"></section>
+</main>
+
+<div id="modal" class="overlay hidden">
+  <div class="dialog">
+    <button id="mClose" class="x">×</button>
+    <div class="dhead">
+      <div class="icon" id="mIcon">M</div>
+      <div>
+        <div class="mtitle" id="mTitle"></div>
+        <div class="mgray" id="mAuthor"></div>
+      </div>
+    </div>
+    <div class="meta" id="mMeta"></div>
+    <div class="desc" id="mDesc"></div>
+    <div class="row">
+      <a id="mHome" target="_blank"><button>打开网页</button></a>
+      <button id="mCopy">复制名称</button>
+      <button id="mDir">打开下载目录</button>
+    </div>
+    <div class="vtitle">版本列表</div>
+    <div id="versionList"></div>
+    <div id="mStatus" class="mstatus"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let mods=[],channels=[],view='mod',activeCat='__mod';
+let altQ='',lastQ=null;
+let remoteMods=null,remoteFailed=false,searching=false;
+
+async function j(u){const r=await fetch(u);return r.json();}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDl(d){if(d<0)return '—';if(d>=1e8)return (d/1e8).toFixed(2)+' 亿';if(d>=1e4)return (d/1e4).toFixed(1)+' 万';return ''+d;}
+function fmtSize(b){if(!b||b<0)return '';if(b>=1048576)return (b/1048576).toFixed(1)+' MB';if(b>=1024)return (b/1024).toFixed(0)+' KB';return b+' B';}
+function letter(s){return s&&s.length?esc(s[0].toUpperCase()):'M';}
+function hostOf(u){ try{ return new URL(u).hostname; }catch{ return ''; } }
+function iconSrc(m){
+  if(m.iconUrl) return m.iconUrl;
+  var h=hostOf(m.url||'');
+  if(h) return 'https://www.google.com/s2/favicons?domain='+encodeURIComponent(h)+'&sz=128';
+  return '';
+}
+function setIconImg(box,src){
+  box.textContent='';
+  const img=document.createElement('img');
+  if(src){img.src=src;img.onerror=()=>{img.onerror=null;img.src='app.png';};}
+  else{img.src='app.png';}
+  box.appendChild(img);
+}
+function fillIcon(box,m){setIconImg(box,iconSrc(m));}
+
+const CATNAME={all:'全部渠道',repo:'主流 Mod 仓库',launcher:'启动器与整合包',forum:'社区与论坛',cn:'中文渠道',extra:'周边内容',risk:'风险提示'};
+
+function buildNav(){
+  const nav=$('nav');nav.innerHTML='';
+  const modBtn=document.createElement('button');
+  modBtn.className='navbtn'+(view==='mod'?' active':'');modBtn.textContent='热门 Mod（按下载量）';
+  modBtn.onclick=()=>{view='mod';activeCat='__mod';render();};nav.appendChild(modBtn);
+  const cats=[];channels.forEach(c=>{if(cats.indexOf(c.cat)<0)cats.push(c.cat);});
+  cats.forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='navbtn'+(activeCat===cat?' active':'');b.textContent=CATNAME[cat]||cat;
+    b.onclick=()=>{view='channel';activeCat=cat;render();};nav.appendChild(b);
+  });
+}
+
+function render(){buildNav();
+  if(view==='mod')renderMods();else renderChannels();
+}
+
+function modCard(m){
+  const d=document.createElement('div');d.className='card mod';
+  const ic=document.createElement('div');ic.className='icon';fillIcon(ic,m);
+  const body=document.createElement('div');body.className='body';
+  const t=document.createElement('div');t.className='mtitle';t.innerHTML=esc(m.name)+(m.author?'<span class="en">'+esc(m.author)+'</span>':'');
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=[m.loaders,m.versions,m.downloads>=0?('↓ '+fmtDl(m.downloads)):'',m.dateModified,m.source].filter(Boolean).join('  ·  ');
+  const desc=document.createElement('div');desc.className='desc';desc.textContent=m.desc||'';
+  body.appendChild(t);body.appendChild(meta);body.appendChild(desc);
+  d.appendChild(ic);d.appendChild(body);
+  d.onclick=()=>openModal(m);
+  return d;
+}
+
+function renderMods(){
+  const loader=$('loader').value,source=$('source').value,q=$('q').value.trim().toLowerCase();
+  const base=remoteMods?remoteMods.concat(mods):mods;
+  const seen={},merged=[];
+  base.forEach(m=>{const k=(m.slug||m.name||'').trim().toLowerCase();if(k){if(seen[k])return;seen[k]=1;}merged.push(m);});
+  const list=merged.filter(m=>{
+    const ld=(m.loaders||'').split('/').map(x=>x.trim().toLowerCase());
+    if(loader!=='all'&&ld.indexOf(loader.toLowerCase())<0)return false;
+    if(source!=='all'&&(m.source||'')!==source)return false;
+    const hay=((m.name||'')+' '+(m.desc||'')+' '+(m.author||'')).toLowerCase();
+    const terms=[q];if(altQ)terms.push(altQ.toLowerCase());
+    if(q&&!terms.some(t=>hay.includes(t)))return false;
+    return true;
+  });
+  if(searching){$('count').textContent='正在从 Modrinth 搜索…';}
+  else if(remoteMods){$('count').textContent='在线结果 '+list.length+' · 本地热门 '+mods.length+' · 渠道 '+channels.length;}
+  else{$('count').textContent='热门 Mod '+mods.length+' · 渠道 '+channels.length;}
+  const listEl=$('list');listEl.innerHTML='';
+  if(!list.length){
+    let msg='没找到匹配的 Mod，换个关键词或筛选试试';
+    if(remoteFailed)msg='Modrinth 搜索失败，已回退本地结果；检查网络后换个关键词重试';
+    else if(remoteMods)msg='Modrinth 未找到相关 Mod，已显示本地匹配项';
+    listEl.innerHTML='<div class="card empty">'+esc(msg)+'</div>';return;
+  }
+  list.forEach(m=>listEl.appendChild(modCard(m)));
+}
+
+async function doSearch(){
+  if(view==='channel'){render();return;}
+  const q=$('q').value.trim();
+  if(!q){remoteMods=null;remoteFailed=false;renderMods();return;}
+  searching=true;renderMods();
+  try{
+    const query=q+(altQ?(' '+altQ):'');
+    const r=await j('/api/search?query='+encodeURIComponent(query));
+    remoteMods=(r&&r.results)||[];
+    remoteFailed=!(r&&r.online);
+  }catch(e){remoteMods=[];remoteFailed=true;}
+  searching=false;
+  renderMods();
+}
+
+function renderChannels(){
+  const q=$('q').value.trim().toLowerCase();
+  let list=channels.filter(c=>activeCat==='all'||c.cat===activeCat);
+  if(q)list=list.filter(c=>((c.name||'')+' '+(c.desc||'')+' '+(c.tags||'')).toLowerCase().includes(q));
+  $('count').textContent='渠道 '+list.length;
+  const wrap=document.createElement('div');wrap.className='grid';
+  if(!list.length){wrap.innerHTML='<div class="card empty">没找到匹配的渠道</div>';$('list').innerHTML='';$('list').appendChild(wrap);return;}
+  list.forEach(c=>{
+    const d=document.createElement('div');d.className='card ch';
+    const head=document.createElement('div');head.className='chhead';
+    const ic=document.createElement('div');ic.className='chicon';
+    var ch=hostOf(c.url||'');
+    var fav=ch?('https://www.google.com/s2/favicons?domain='+encodeURIComponent(ch)+'&sz=128'):'';
+    setIconImg(ic,fav);
+    const main=document.createElement('div');main.className='chmain';
+    const b=document.createElement('b');b.textContent=c.name;const t=document.createElement('span');t.className='tags';t.textContent=c.tags||'';
+    main.appendChild(b);main.appendChild(t);
+    head.appendChild(ic);head.appendChild(main);
+    const desc=document.createElement('div');desc.className='desc';desc.textContent=c.desc||'';
+    const note=document.createElement('div');note.className='note';note.textContent=c.note||'';
+    const foot=document.createElement('div');foot.className='chfoot';
+    const left=document.createElement('span');if(c.risk){left.className='risk';left.textContent='风险提示';}
+    const a=document.createElement('a');a.target='_blank';a.textContent='打开网页 ↗';if(c.url)a.href=c.url;else a.href='#';
+    foot.appendChild(left);foot.appendChild(a);
+    d.appendChild(head);d.appendChild(desc);d.appendChild(note);d.appendChild(foot);
+    wrap.appendChild(d);
+  });
+  $('list').innerHTML='';$('list').appendChild(wrap);
+}
+
+function openModal(m){
+  $('mTitle').textContent=m.name||'';
+  $('mAuthor').textContent=m.author?(m.author+' · '+(m.source||'')):(m.source||'');
+  $('mMeta').textContent=[m.loaders,m.versions,m.downloads>=0?('↓ '+fmtDl(m.downloads)):'',m.dateModified,m.source].filter(Boolean).join('  ·  ');
+  $('mDesc').textContent=m.desc||'';
+  $('mHome').href=m.url||'#';
+  const ic=$('mIcon');fillIcon(ic,m);
+  $('versionList').innerHTML='';$('mStatus').textContent='';
+  $('modal').classList.remove('hidden');
+  if(!m.slug){$('versionList').innerHTML='<div class="empty">该 Mod 仅提供主页链接，未提供版本直链。</div>';return;}
+  j('/api/versions?slug='+encodeURIComponent(m.slug)).then(vs=>{
+    if(!vs||!vs.length){$('versionList').innerHTML='<div class="empty">暂无可下载版本</div>';return;}
+    renderGroups(vs);
+  }).catch(e=>{$('versionList').innerHTML='<div class="empty">版本列表加载失败：'+esc(e)+'</div>';});
+}
+
+function renderGroups(vs){
+  const groups={},order=[];
+  vs.forEach(v=>{
+    const loader=(v.loaders&&v.loaders.length)?v.loaders.join(' / '):'Mod';
+    const mc=(v.mcVersions&&v.mcVersions.length)?v.mcVersions.join(' / '):'';
+    const key=loader+(mc?' '+mc:'');
+    if(!groups[key]){groups[key]=[];order.push(key);}groups[key].push(v);
+  });
+  const box=$('versionList');box.innerHTML='';
+  order.forEach(key=>{
+    const g=document.createElement('div');g.className='group';
+    const head=document.createElement('div');head.className='ghead';
+    const ks=document.createElement('span');ks.textContent=key;const ar=document.createElement('span');ar.className='arrow';ar.textContent='▲';
+    head.appendChild(ks);head.appendChild(ar);
+    const body=document.createElement('div');body.className='gbody';
+    groups[key].forEach(v=>body.appendChild(versionRow(v)));
+    head.onclick=()=>{body.classList.toggle('hidden');ar.textContent=body.classList.contains('hidden')?'▼':'▲';};
+    g.appendChild(head);g.appendChild(body);box.appendChild(g);
+  });
+}
+
+function versionRow(v){
+  const row=document.createElement('div');row.className='vrow';
+  const vb=document.createElement('div');vb.className='vbody';
+  const vn=document.createElement('div');vn.className='vnum';vn.textContent=v.versionNumber||'';
+  const sub=[(v.loaders||[]).join(' / '),v.fileName,fmtSize(v.size),v.downloads>0?('↓ '+fmtDl(v.downloads)):'',v.datePublished].filter(Boolean).join('  ·  ');
+  const vs=document.createElement('div');vs.className='vsub';vs.textContent=sub;
+  vb.appendChild(vn);vb.appendChild(vs);
+  const btn=document.createElement('button');btn.textContent='下载';
+  btn.onclick=()=>downloadVersion(btn,v);
+  row.appendChild(vb);row.appendChild(btn);
+  return row;
+}
+
+async function downloadVersion(btn,v){
+  if(!v.fileUrl){$('mStatus').textContent='该版本无下载文件';return;}
+  btn.disabled=true;btn.textContent='下载中…';
+  try{
+    const r=await j('/api/download?url='+encodeURIComponent(v.fileUrl)+'&name='+encodeURIComponent(v.fileName||'mod.jar'));
+    if(r.ok){btn.textContent=r.exists?'已存在':'已下载 ✓';$('mStatus').textContent='已下载：'+r.path;}
+    else{btn.textContent='重试';btn.disabled=false;$('mStatus').textContent='下载失败：'+(r.message||'');}
+  }catch(e){btn.textContent='重试';btn.disabled=false;$('mStatus').textContent='下载失败：'+e;}
+}
+
+async function ensureAlt(){
+  const q=$('q').value.trim();
+  if(q===lastQ)return;
+  lastQ=q;altQ='';
+  if(!q)return;
+  try{const r=await (await fetch('/api/qtranslate',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({text:q})})).json();altQ=r.alt||'';}catch(e){}
+}
+$('btnSearch').onclick=()=>{ensureAlt().then(doSearch);};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){ensureAlt().then(doSearch);}});
+$('btnReset').onclick=()=>{$('q').value='';$('loader').value='all';$('source').value='all';lastQ=null;altQ='';remoteMods=null;remoteFailed=false;view='mod';activeCat='__mod';render();};
+$('loader').onchange=renderMods;
+$('source').onchange=renderMods;
+$('mClose').onclick=()=>$('modal').classList.add('hidden');
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden');};
+$('mCopy').onclick=()=>{const t=$('mTitle').textContent;navigator.clipboard&&navigator.clipboard.writeText(t);$('mCopy').textContent='已复制 ✓';setTimeout(()=>$('mCopy').textContent='复制名称',1200);};
+$('mDir').onclick=()=>{fetch('/api/opendir').catch(()=>{});};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.add('hidden');});
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function waitReady(){return new Promise(res=>{let n=0;const t=setInterval(async()=>{n++;try{const r=await j('/api/ready');if(r.ready||n>40){clearInterval(t);res();}}catch(e){if(n>40){clearInterval(t);res();}}},200);});}
+async function boot(){
+  try{
+    await waitReady();
+    const [c,h]=await Promise.all([j('/api/channels'),j('/api/hot')]);
+    channels=c||[];mods=h||[];
+    await sleep(1100);
+    const l=$('boot');if(l)l.classList.add('hide');
+    render();
+  }catch(e){
+    const l=$('boot');if(l)l.classList.add('hide');
+    $('list').innerHTML='<div class="card empty">本地服务没起来，请重启程序：'+esc(e)+'</div>';
+  }
+}
+boot();
+</script>
+</body>
+</html>
