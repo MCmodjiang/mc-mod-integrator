@@ -28,6 +28,8 @@ No third-party NuGet dependencies
 ## Build
 
 Requires .NET Framework developer tools (`csc`, provided with Windows SDK / MSBuild) and WebView2 Runtime; place WebView2 hosting DLLs (‘Microsoft.Web.WebView2.Core.dll’, `Microsoft.Web.WebView2.WinForms.dll`, `WebView2Loader.dll`） in the output directory.
+
+```bat
 csc /target:winexe /platform:x64 /win32manifest:app.manifest /codepage:65001 /optimize+ ^
   /out:MCModChannels.exe ^
   /reference:Microsoft.Web.WebView2.Core.dll ^
@@ -35,6 +37,8 @@ csc /target:winexe /platform:x64 /win32manifest:app.manifest /codepage:65001 /op
   /reference:System.Windows.Forms.dll /reference:System.Drawing.dll ^
   /reference:System.Core.dll /reference:System.Web.Extensions.dll ^
   /resource:ui.html Main.cs Data.cs
+```
+
 Distribution directory: EXE + app.png + loading.gif + the 3 WebView2 DLLs mentioned above. After running, mods are downloaded to the user's Downloads\MC mod匠 directory by default.
 ## Acknowledgments & Contact
 Modrinth Public API: https://docs.modrinth.com/api/
