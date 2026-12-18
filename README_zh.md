@@ -45,5 +45,6 @@ csc /target:winexe /platform:x64 /win32manifest:app.manifest /codepage:65001 /op
 
 - Modrinth 公开 API：https://docs.modrinth.com/api/
 - 支持开发者（爱发电）：https://afdian.com/a/mcmodintegrate
+- 邮箱:mcmodjiang@outlook.com
 
 署名：MC mod匠
