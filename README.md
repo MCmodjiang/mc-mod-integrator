@@ -43,5 +43,6 @@ Distribution directory: EXE + app.png + loading.gif + the 3 WebView2 DLLs mentio
 ## Acknowledgments & Contact
 Modrinth Public API: https://docs.modrinth.com/api/
 Support the Developer (AfDian): https://afdian.com/a/mcmodintegrate
-email:mcmodjiang@outlook.com
+email:
+mcmodjiang@outlook.com
 Authored by: MC mod匠
