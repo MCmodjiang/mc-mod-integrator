@@ -27,7 +27,7 @@ No third-party NuGet dependencies
 
 ## Build
 
-Requires .NET Framework developer tools (’csc‘, provided with Windows SDK / MSBuild) and WebView2 Runtime; place WebView2 hosting DLLs (‘Microsoft.Web.WebView2.Core.dll’, ’Microsoft.Web.WebView2.WinForms.dll‘, ’WebView2Loader.dll‘) in the output directory.
+Requires .NET Framework developer tools (`csc`, provided with Windows SDK / MSBuild) and WebView2 Runtime; place WebView2 hosting DLLs (‘Microsoft.Web.WebView2.Core.dll’, `Microsoft.Web.WebView2.WinForms.dll`, `WebView2Loader.dll`） in the output directory.
 csc /target:winexe /platform:x64 /win32manifest:app.manifest /codepage:65001 /optimize+ ^
   /out:MCModChannels.exe ^
   /reference:Microsoft.Web.WebView2.Core.dll ^
