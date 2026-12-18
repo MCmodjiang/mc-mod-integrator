@@ -1,4 +1,6 @@
 [![中文](https://img.shields.io/badge/语言-中文-red)](README_zh.md)
+Please read [TERMS.md](TERMS.md) before using this repository
+
 MC mod匠 · Mod Integration Downloader
 
 A Windows desktop Minecraft mod browsing and download assistant tool. Local C# .NET Framework backend (HttpListener) + embedded WebView2 loading local HTML frontend; Mod metadata is sourced from the Modrinth public API, while CurseForge, MC Wiki, launchers, etc. are used only as external channel navigation links without proxying their search or file downloads.
