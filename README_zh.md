@@ -25,15 +25,6 @@ Windows 桌面 Minecraft Mod 浏览与下载辅助工具。本地 C# .NET Framew
 - 后端：HttpListener、JavaScriptSerializer；前端：原生 HTML/CSS/JS（编译时内嵌为程序集资源 `ui.html`）
 - 无第三方 NuGet 依赖
 
-## 源码清单
-
-| 文件 | 说明 |
-|---|---|
-| `Main.cs` | 本地 HTTP 服务、API 路由、Modrinth 搜索 / 版本 / 下载代理、WebView2 主窗口 |
-| `Data.cs` | 静态 Mod 与渠道数据 |
-| `ui.html` | 前端页面与交互（编译时以 `/resource:ui.html` 嵌入 EXE） |
-| `app.manifest` | PerMonitorV2 DPI 感知清单 |
-
 ## 构建
 
 需要 .NET Framework 开发者工具（`csc`，随 Windows SDK / MSBuild 提供）和 WebView2 Runtime；WebView2 托管 DLL（`Microsoft.Web.WebView2.Core.dll`、`Microsoft.Web.WebView2.WinForms.dll`、`WebView2Loader.dll`）放在输出目录。
