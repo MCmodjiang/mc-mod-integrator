@@ -1,3 +1,6 @@
+[![English](https://img.shields.io/badge/lang-English-blue)](README.md)
+在使用本仓库前请阅读[软件许可条款](TERMS.md)
+
 # MC mod匠 · Mod整合下载器
 
 Windows 桌面 Minecraft Mod 浏览与下载辅助工具。本地 C# .NET Framework 后端（HttpListener）+ 内嵌 WebView2 加载本地 HTML 前端；Mod 元数据来自 Modrinth 公开 API，CurseForge、MC 百科、启动器等仅作为渠道外链导航，不代理其搜索或文件下载。
