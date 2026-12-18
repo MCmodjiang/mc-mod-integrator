@@ -41,8 +41,10 @@ csc /target:winexe /platform:x64 /win32manifest:app.manifest /codepage:65001 /op
 
 Distribution directory: EXE + app.png + loading.gif + the 3 WebView2 DLLs mentioned above. After running, mods are downloaded to the user's Downloads\MC mod匠 directory by default.
 ## Acknowledgments & Contact
-Modrinth Public API: https://docs.modrinth.com/api/
-Support the Developer (AfDian): https://afdian.com/a/mcmodintegrate
-email:
-mcmodjiang@outlook.com
+Modrinth Public API:https://docs.modrinth.com/api/
+
+Support the Developer (AfDian):https://afdian.com/a/mcmodintegrate
+
+email:mcmodjiang@outlook.com
+
 Authored by: MC mod匠
