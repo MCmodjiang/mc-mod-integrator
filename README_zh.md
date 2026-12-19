@@ -1,50 +1,78 @@
 [![English](https://img.shields.io/badge/lang-English-blue)](README.md)
-在使用本仓库前请阅读[软件许可条款](TERMS.md)
 
 # MC mod匠 · Mod整合下载器
 
-Windows 桌面 Minecraft Mod 浏览与下载辅助工具。本地 C# .NET Framework 后端（HttpListener）+ 内嵌 WebView2 加载本地 HTML 前端；Mod 元数据来自 Modrinth 公开 API，CurseForge、MC 百科、启动器等仅作为渠道外链导航，不代理其搜索或文件下载。
+版本：**1.0.0**
+
+Windows 桌面 Minecraft Mod 浏览与下载辅助工具。本地 C# .NET Framework 4.8 后端使用 `HttpListener`，内嵌 WebView2 加载本地 HTML/CSS/JavaScript 前端。
 
 ## 功能
 
-- Modrinth 公开接口按需搜索（关键词 + 加载器 / 来源筛选）、热门 Mod 列表
-- Mod 版本列表、MC 版本与加载器兼容信息、jar 下载到本地目录
-- 本地收录的热门静态 Mod 与渠道导航（仓库、启动器、论坛、中文渠道、风险提示）
-- 简介中英互译（本地缓存）、Mod 与渠道图标抓取
-- 下载目录白名单：仅允许 `modrinth.com` 域名的文件直链
+- 通过 Modrinth 公开 API 按关键词、加载器和来源搜索 Mod，浏览热门 Modrinth Mod。
+- 显示 Mod 版本列表、Minecraft 版本与加载器兼容信息，并可把 JAR 文件下载到本地目录。
+- 读取 [`MCmodjiang/curseforge-get-mods`](https://github.com/MCmodjiang/curseforge-get-mods) 发布到公开 GitHub Release 的 CurseForge 快照索引。客户端不调用 CurseForge API，也不内置 CurseForge API Key。
+- 在写入本地缓存前校验 CurseForge manifest、索引大小、SHA-256、条目数量和必要字段。
+- CurseForge 快照缓存位于 `%LocalAppData%\MC mod匠\curseforge\`；Release 无法访问时继续使用上一次成功加载的本地缓存。
+- 保留 Mod 作者、名称、简介、加载器、支持版本、下载量和来源渠道信息。
+- 记录 CurseForge 快照中的 Mod 图标和截图 URL；客户端不镜像图片二进制文件。
+- 支持的 Modrinth 与 CurseForge 文件下载地址会改写到 MCIM 镜像；元数据请求仍走原来的官方地址或快照源。
+- 提供本地收录的 Mod 渠道导航、风险提示、简介翻译缓存和 Mod/渠道图标抓取。
+- 启动后检查本项目 GitHub Release 更新；下载并暂存通过校验的更新包，当前进程退出后替换程序文件。
 
-## 边界说明
+## 当前限制
 
-- 不接入 CurseForge API，不接入 MC 百科搜索下载（无授权 Key / 无公开搜索下载接口）
-- 不打包、不修改、不二次分发 Mod 文件；不内置 Minecraft 客户端
-- 个人爱好者项目，Mod 版权归原作者与对应仓库项目页所有
+- 1.0.0 尚未实现 CurseForge 站内搜索、CurseForge 版本列表和直接 CurseForge JAR 下载；当前 CurseForge 内容来自预先生成的 Release 快照。
+- 客户端不保存、不内置 CurseForge API Key。如果后续 CurseForge API 访问需要 Key，应由服务端代理保管，不能打包进公开客户端。
+- 项目不捆绑或修改 Minecraft，不重新打包或二次分发 Mod 文件。Mod 版权归原作者及其官方项目页面所有。
 
 ## 技术栈
 
-- C# 5 / .NET Framework 4.x，WinForms + WebView2（Core / WinForms / Loader）
-- 后端：HttpListener、JavaScriptSerializer；前端：原生 HTML/CSS/JS（编译时内嵌为程序集资源 `ui.html`）
-- 无第三方 NuGet 依赖
+- C# / .NET Framework 4.8、WinForms、WebView2
+- 后端：`HttpListener`、`JavaScriptSerializer`
+- 前端：原生 HTML/CSS/JavaScript，编译时内嵌为 `ui.html` 资源
+- NuGet 依赖：`Microsoft.Web.WebView2`
+- CurseForge 索引生成脚本：`curseforge-get-mods` 仓库中的 Python 脚本
 
-## 构建
+## 编译
 
-需要 .NET Framework 开发者工具（`csc`，随 Windows SDK / MSBuild 提供）和 WebView2 Runtime；WebView2 托管 DLL（`Microsoft.Web.WebView2.Core.dll`、`Microsoft.Web.WebView2.WinForms.dll`、`WebView2Loader.dll`）放在输出目录。
+安装带 Windows 桌面支持的 .NET SDK 后运行：
 
-```bat
-csc /target:winexe /platform:x64 /win32manifest:app.manifest /codepage:65001 /optimize+ ^
-  /out:MCModChannels.exe ^
-  /reference:Microsoft.Web.WebView2.Core.dll ^
-  /reference:Microsoft.Web.WebView2.WinForms.dll ^
-  /reference:System.Windows.Forms.dll /reference:System.Drawing.dll ^
-  /reference:System.Core.dll /reference:System.Web.Extensions.dll ^
-  /resource:ui.html Main.cs Data.cs
+```bash
+dotnet build -c Release
 ```
 
-分发目录：EXE + `app.png` + `loading.gif` + 上述 3 个 WebView2 DLL。运行后 Mod 默认下载到用户 `Downloads\MC mod匠` 目录。
+目标框架为 `net48 / x64`。运行机器需要安装 WebView2 Runtime。
 
-## 致谢与联系
+## 运行文件
+
+Windows 分发包包含：
+
+- `MCModChannels.exe`
+- `MCModChannels.exe.config`
+- NuGet 还原的 WebView2 运行时和托管 DLL
+- `app.png`
+- `loading.gif`
+
+用户数据位于 `%LocalAppData%\MC mod匠\`。更新暂存目录为 `%LocalAppData%\MC mod匠\update\`；文件替换时会保留安装目录下的 `mods_dir.txt`。
+
+## 项目结构
+
+- `McModJiang/Server.cs`：本地 HTTP 服务、路由、搜索、下载和安全校验
+- `McModJiang/ModrinthClient.cs`：Modrinth 公开 API 与元数据/下载处理
+- `McModJiang/CurseForgeReleaseClient.cs`：CurseForge 快照校验和本地缓存
+- `McModJiang/AppUpdater.cs`：GitHub Release 更新检查、下载暂存和文件替换
+- `McModJiang/Data.cs`：收录渠道和静态 Mod 条目
+- `tools/obfuscation/`：可选的编译后 ConfuserEx 配置
+
+## 致谢
 
 - Modrinth 公开 API：https://docs.modrinth.com/api/
+- MCIM 镜像：https://mod.mcimirror.top
+- CurseForge 快照生成器：https://github.com/MCmodjiang/curseforge-get-mods
+
+## 联系
+
 - 支持开发者（爱发电）：https://afdian.com/a/mcmodintegrate
-- 邮箱:mcmodjiang@outlook.com
+- 邮箱：mcmodjiang@outlook.com
 
 署名：MC mod匠
