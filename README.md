@@ -15,7 +15,7 @@ A Windows desktop Minecraft mod browsing and download assistant. The local C# .N
 - Cache the CurseForge snapshot under `%LocalAppData%\MC mod匠\curseforge\`; reuse the last successful cache when the release cannot be reached.
 - Keep Mod author, name, description, loader, supported versions, download count and source channel information.
 - Record Mod icon and screenshot URLs from the CurseForge snapshot; image binaries are not mirrored by this client.
-- Rewrite supported Modrinth and CurseForge file download addresses through the MCIM mirror, while metadata requests remain on their original official or snapshot source.
+- Rewrite supported public Modrinth and CurseForge CDN file addresses through the MCIM mirror when a download URL is available; metadata requests remain on their original official or snapshot source.
 - Provide local curated Mod channel navigation, risk warnings, description translation cache and Mod/channel icon fetching.
 - Check this project's GitHub Release for updates after startup; download and stage a verified update package, then replace the program files after the current process exits.
 
@@ -57,8 +57,8 @@ User data is stored under `%LocalAppData%\MC mod匠\`. The update staging direct
 
 ## Project Structure
 
-- `McModJiang/Server.cs`: local HTTP service, routing, search, download and security checks
-- `McModJiang/ModrinthClient.cs`: Modrinth public API and metadata/download processing
+- `McModJiang/Server.cs`: local HTTP service, routing, Modrinth metadata and download, CurseForge snapshot handling, download and safety checks
+- `McModJiang/ModMatcher.cs`: Modrinth/CurseForge duplicate matching and result merging
 - `McModJiang/CurseForgeReleaseClient.cs`: CurseForge snapshot validation and local cache
 - `McModJiang/AppUpdater.cs`: GitHub Release update check, download staging and file replacement
 - `McModJiang/Data.cs`: curated channels and static Mod entries

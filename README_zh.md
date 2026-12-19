@@ -15,7 +15,7 @@ Windows 桌面 Minecraft Mod 浏览与下载辅助工具。本地 C# .NET Framew
 - CurseForge 快照缓存位于 `%LocalAppData%\MC mod匠\curseforge\`；Release 无法访问时继续使用上一次成功加载的本地缓存。
 - 保留 Mod 作者、名称、简介、加载器、支持版本、下载量和来源渠道信息。
 - 记录 CurseForge 快照中的 Mod 图标和截图 URL；客户端不镜像图片二进制文件。
-- 支持的 Modrinth 与 CurseForge 文件下载地址会改写到 MCIM 镜像；元数据请求仍走原来的官方地址或快照源。
+- 当存在可下载文件地址时，支持把公开 Modrinth 和 CurseForge CDN 文件地址改写到 MCIM 镜像；元数据请求仍走原来的官方地址或快照源。
 - 提供本地收录的 Mod 渠道导航、风险提示、简介翻译缓存和 Mod/渠道图标抓取。
 - 启动后检查本项目 GitHub Release 更新；下载并暂存通过校验的更新包，当前进程退出后替换程序文件。
 
@@ -57,8 +57,8 @@ Windows 分发包包含：
 
 ## 项目结构
 
-- `McModJiang/Server.cs`：本地 HTTP 服务、路由、搜索、下载和安全校验
-- `McModJiang/ModrinthClient.cs`：Modrinth 公开 API 与元数据/下载处理
+- `McModJiang/Server.cs`：本地 HTTP 服务、路由、Modrinth 元数据与下载、CurseForge 快照处理、下载与安全校验
+- `McModJiang/ModMatcher.cs`：Modrinth/CurseForge 重复项匹配和结果合并
 - `McModJiang/CurseForgeReleaseClient.cs`：CurseForge 快照校验和本地缓存
 - `McModJiang/AppUpdater.cs`：GitHub Release 更新检查、下载暂存和文件替换
 - `McModJiang/Data.cs`：收录渠道和静态 Mod 条目
